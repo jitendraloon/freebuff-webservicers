@@ -1,0 +1,79 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.next-dev/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+!src/server/updater/keys/release-pubkey.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# local databases
+*.db
+*.db-journal
+
+# env files
+.env
+.env*.local
+.env.production
+
+# archives & deployment packages
+*.zip
+*.tar
+*.gz
+*.bak
+tmp/
+.cpanel-pkg-tmp
+.cpanel-staging
+.staging-cpanel-build/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma
+/prisma/migrations/
+
+# storage
+/storage/uploads/
+/storage/backups/
+/storage/payment-modules/
+
+# updater runtime & releases
+dist-release/
+releases/
+shared/
+updater/update.lock
+updater/state.json
+updater/staging/
+active-release.json
+current
+
+*.bak
+*.old
+
