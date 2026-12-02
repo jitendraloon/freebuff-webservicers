@@ -8,19 +8,25 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Copy,
   CreditCard,
   Globe,
   HeadphonesIcon,
   Key,
+  KeyRound,
   Lock,
   LogOut,
+  Mail,
   Menu,
   Monitor,
   Moon,
   Plus,
   Shield,
+  Smartphone,
   Sun,
+  Trash2,
   User,
+  Users,
   Wallet,
 } from "lucide-react";
 import type { CurrencyCode, LanguageCode, ThemeMode } from "./AdminTopbar";
@@ -428,15 +434,7 @@ export function DashboardTopbar({
                   Profile & Regional Settings
                 </Link>
                 <Link
-                  href="/dashboard/profile"
-                  onClick={() => setOpenMenu(null)}
-                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
-                >
-                  <Shield className="h-3.5 w-3.5" />
-                  Security & Access
-                </Link>
-                <Link
-                  href="/dashboard/profile"
+                  href="/dashboard/profile?tab=address-billing"
                   onClick={() => setOpenMenu(null)}
                   className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
                 >
@@ -444,20 +442,66 @@ export function DashboardTopbar({
                   Address & Billing
                 </Link>
                 <Link
-                  href="/dashboard/profile"
+                  href="/dashboard/profile?tab=contact-verification"
                   onClick={() => setOpenMenu(null)}
                   className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
                 >
-                  <Lock className="h-3.5 w-3.5" />
-                  Email & Notifications
+                  <Smartphone className="h-3.5 w-3.5" />
+                  Contact & Verification
                 </Link>
                 <Link
-                  href="/dashboard/profile"
+                  href="/dashboard/profile?tab=email-prefs"
                   onClick={() => setOpenMenu(null)}
                   className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
                 >
-                  <HeadphonesIcon className="h-3.5 w-3.5" />
+                  <Mail className="h-3.5 w-3.5" />
+                  Email Preferences
+                </Link>
+                <Link
+                  href="/dashboard/profile?tab=my-emails"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  My Emails
+                </Link>
+                <Link
+                  href="/dashboard/profile?tab=security-access"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  Security & Access
+                </Link>
+                <Link
+                  href="/dashboard/profile?tab=api-settings"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
                   API Settings
+                </Link>
+                <Link
+                  href="/dashboard/profile?tab=account-deletion"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--destructive)] hover:bg-[var(--danger-subtle)] no-underline"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete Account
+                </Link>
+              </div>
+
+              <div className="space-y-0.5 mt-1 border-t border-[var(--border)] pt-1">
+                <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Sub-Accounts
+                </div>
+                <Link
+                  href="/dashboard/sub-accounts"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  Manage Sub-Accounts
                 </Link>
               </div>
 
@@ -484,7 +528,7 @@ export function DashboardTopbar({
                 <button
                   type="button"
                   onClick={() => { setOpenMenu(null); alert("Download personal data feature coming soon"); }}
-                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--destructive)] hover:bg-[var(--danger-subtle)] cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[var(--destructive)] hover:bg-[var(--danger-subtle)] cursor-pointer"
                 >
                   <User className="h-3.5 w-3.5" />
                   Download Personal Data

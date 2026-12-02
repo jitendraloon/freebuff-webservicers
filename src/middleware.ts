@@ -34,7 +34,14 @@ const PUBLIC_PATHS = [
   "/marketing-analytics",
   "/api/auth/login",
   "/api/auth/register",
+  "/api/auth/me",
+  "/api/auth/logout",
+  "/api/auth/2fa",
+  "/api/auth/oauth",
   "/api/health",
+  "/api/cron",
+  "/api/install",
+  "/api/admin",
   "/install",
 ];
 

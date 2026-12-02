@@ -120,7 +120,6 @@ const WEBSITE_LINKS: NavItem[] = [
 ];
 
 const PARTNER_LINKS: NavItem[] = [
-  { label: "Sub-Accounts", href: "/dashboard/sub-accounts", icon: Users },
   { label: "Affiliate & Reseller", href: "/dashboard/affiliate", icon: Share2 },
 ];
 
