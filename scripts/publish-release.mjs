@@ -19,7 +19,12 @@ if (fs.existsSync(tempDir)) {
 fs.mkdirSync(tempDir, { recursive: true });
 
 try {
-  execSync(`git clone https://x-access-token:REDACTED@github.com/jitendraloon/webservicers-claude-releases.git "${tempDir}"`, { stdio: "inherit" });
+  const githubToken = process.env.GITHUB_TOKEN || process.env.UPDATER_GITHUB_TOKEN || "";
+  const releaseRepo = "github.com/jitendraloon/webservicers-claude-releases.git";
+  const cloneUrl = githubToken
+    ? `https://x-access-token:${githubToken}@${releaseRepo}`
+    : `https://${releaseRepo}`;
+  execSync(`git clone "${cloneUrl}" "${tempDir}"`, { stdio: "inherit" });
 } catch (e) {
   console.log("Repo may already exist or clone failed, trying fresh...");
 }
