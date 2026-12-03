@@ -170,3 +170,6 @@ npm run lint
 ---
 
 *End of Master Index — See individual spec files for exhaustive detail.*
+## Phased Execution
+
+See `07-PHASED-EXECUTION-PLAN.md` for milestone-by-milestone plan with references.
