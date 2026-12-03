@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "rea": {
+      "type": "local",
+      "command": ["/usr/local/bin/node", "/home/af7e243d70b1613d780683967f922c564c184de46ee2602f376510d67458f427/.npm/_npx/af752b90495482d7/node_modules/.bin/rea", "mcp"],
+      "enabled": true,
+      "timeout": 120000,
+      "toolTimeout": 1800000
+    }
+  }
+}
