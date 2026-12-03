@@ -3,7 +3,7 @@
 **Project:** WebServicers (`webservicers`, v1.0.14)  
 **Scope:** Full reverse-engineering / architecture master plan for the codebase.  
 **Location:** `/docs/REA-MASTER-PLAN/`  
-**Status:** Complete — 7 modular documents.
+**Status:** Complete — 8 modular documents.
 
 ---
 
@@ -41,7 +41,7 @@ This master plan is the authoritative, modular reference for anyone reverse-engi
 | `04-auth-sessions-rbac.md` | Auth, Sessions & RBAC | Session lifecycle, password hashing, TOTP 2FA, OAuth, RBAC (`requireRole`/`hasPermission`), API helpers, middleware guards |
 | `05-features-and-modules.md` | Features & Modules | Marketing catalog, portal dashboard, SMM panel, payments, orders, CRM, SEO suite, admin console, installer, updater, health/cron, AI/copilot, affiliates |
 | `06-mock-data-seed-bugs.md` | Mock Data, Seed & Known Bugs | Client-side mock store (`portal-store.ts`), services catalog (`services.ts`), blog data, Prisma seed (`seed.ts`), and a catalog of observed bugs/inconsistencies |
-
+| `07-updated-requirements.md` | Updated Requirements & Directives | No mock/static data, separate dev/prod dirs, central integration hub, backend-connected frontend, modular app system |
 ## Conventions used
 
 - Paths are relative to the repository root (`/workspace/app`).
