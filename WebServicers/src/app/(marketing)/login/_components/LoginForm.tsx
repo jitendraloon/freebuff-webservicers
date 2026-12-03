@@ -1,8 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+import { apiFetch } from "@/lib/http";
 
 const ERROR_MESSAGES: Record<string, string> = {
   oauth_not_configured: "SSO is not configured yet. An administrator must add OAuth credentials in the Integration Hub.",
@@ -39,9 +50,53 @@ function GithubIcon() {
 }
 
 export function LoginForm({ next, error, reset }: { next: string | null; error: string | null; reset?: boolean }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showTotp, setShowTotp] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Bootstrap the double-submit CSRF cookie so the login POST passes verification.
+  useEffect(() => {
+    apiFetch("/api/auth/csrf").catch(() => undefined);
+  }, []);
+
   const oauthHref = (provider: string) =>
     `/api/auth/oauth/${provider}${next ? `?next=${encodeURIComponent(next)}` : ""}`;
-  const message = error ? ERROR_MESSAGES[error] ?? "Sign-in failed. Please try again." : null;
+  const message = formError ?? (error ? ERROR_MESSAGES[error] ?? "Sign-in failed. Please try again." : null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    setLoading(true);
+    try {
+      const data = await apiFetch<{ ok: boolean; redirectTo?: string; user?: { role?: string } }>(
+        `/api/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email,
+            password,
+            rememberMe,
+            ...(showTotp && totpCode.trim() ? { totpCode: totpCode.trim() } : {}),
+          }),
+        },
+      );
+      const role = data.user?.role;
+      const destination =
+        next ?? data.redirectTo ?? (role === "ADMIN" || role === "STAFF" ? "/admin" : "/dashboard");
+      router.push(destination);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unable to sign in. Please try again.";
+      setFormError(msg);
+      if (/2fa|authenticator/i.test(msg)) setShowTotp(true);
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -75,7 +130,7 @@ export function LoginForm({ next, error, reset }: { next: string | null; error: 
         <div className="surface-card rounded-2xl p-6 sm:p-10">
           <div className="mb-6">
             <h2 className="text-xl font-semibold text-[var(--ws-text-primary)]">Welcome back</h2>
-            <p className="text-sm text-[var(--ws-text-secondary)] mt-1">Sign in securely with your SSO provider. A new account is created automatically on first sign-in.</p>
+            <p className="text-sm text-[var(--ws-text-secondary)] mt-1">Sign in with your workspace email and password, or use a connected provider below.</p>
           </div>
 
           {message ? (
@@ -85,6 +140,112 @@ export function LoginForm({ next, error, reset }: { next: string | null; error: 
             <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Password updated. You can now sign in.</div>
           ) : null}
 
+          {/* Inbuilt SSO — email + password (primary) */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-medium text-[var(--ws-text-primary)] mb-1.5">
+                Work Email
+              </label>
+              <div className="relative">
+                <Mail className="h-4 w-4 text-[var(--ws-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full rounded-xl border border-[var(--ws-border-color)] bg-white pl-10 pr-4 py-2.5 text-sm text-[var(--ws-text-primary)] placeholder:text-[var(--ws-text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ws-brand-lilac-deep)]/30 focus:border-[var(--ws-brand-lilac-deep)]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="login-password" className="block text-sm font-medium text-[var(--ws-text-primary)]">
+                  Password
+                </label>
+                <Link href="/forgot-password" className="text-xs font-medium text-[var(--ws-brand-lilac-deep)] hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-[var(--ws-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full rounded-xl border border-[var(--ws-border-color)] bg-white pl-10 pr-10 py-2.5 text-sm text-[var(--ws-text-primary)] placeholder:text-[var(--ws-text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ws-brand-lilac-deep)]/30 focus:border-[var(--ws-brand-lilac-deep)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ws-text-secondary)] hover:text-[var(--ws-text-primary)] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Optional 2FA TOTP */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowTotp((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ws-text-secondary)] hover:text-[var(--ws-brand-lilac-deep)] cursor-pointer"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                {showTotp ? "Hide 2FA authenticator code" : "Have a 2FA authenticator code? (Optional)"}
+              </button>
+              {showTotp ? (
+                <div className="mt-2">
+                  <input
+                    id="login-totp"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="6-digit TOTP code"
+                    className="w-full rounded-xl border border-[var(--ws-border-color)] bg-white px-4 py-2.5 font-mono text-sm tracking-widest text-[var(--ws-text-primary)] placeholder:tracking-normal placeholder:font-sans placeholder:text-[var(--ws-text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ws-brand-lilac-deep)]/30 focus:border-[var(--ws-brand-lilac-deep)]"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-[var(--ws-text-secondary)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-[var(--ws-border-color)] text-[var(--ws-brand-lilac-deep)] focus:ring-[var(--ws-brand-lilac-deep)]"
+              />
+              Keep me signed in on this device for 30 days
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ws-foreground)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--ws-brand-lilac-deep)] transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? "Signing in..." : "Sign In to Workspace"}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[var(--ws-border-color)]" />
+            <span className="text-xs font-medium uppercase tracking-wider text-[var(--ws-text-secondary)]">or continue with</span>
+            <div className="h-px flex-1 bg-[var(--ws-border-color)]" />
+          </div>
+
+          {/* Additional SSO providers (secondary) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {PROVIDERS.map((p) => (
               <a
@@ -98,19 +259,13 @@ export function LoginForm({ next, error, reset }: { next: string | null; error: 
             ))}
           </div>
 
-          <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[var(--ws-border-color)]" />
-            <span className="text-xs font-medium uppercase tracking-wider text-[var(--ws-text-secondary)]">Secure single sign-on</span>
-            <div className="h-px flex-1 bg-[var(--ws-border-color)]" />
-          </div>
-
-          <div className="rounded-xl border border-[var(--ws-border-color)] bg-[var(--ws-background-warm)] px-4 py-3 flex items-center gap-3 text-xs text-[var(--ws-text-secondary)]">
+          <div className="mt-6 rounded-xl border border-[var(--ws-border-color)] bg-[var(--ws-background-warm)] px-4 py-3 flex items-center gap-3 text-xs text-[var(--ws-text-secondary)]">
             <Lock className="h-4 w-4 shrink-0" />
             <span>Trouble signing in? <Link href="/forgot-password" className="font-semibold text-[var(--ws-brand-lilac-deep)] hover:underline">Reset your password</Link>.</span>
           </div>
 
           <p className="mt-6 text-center text-sm text-[var(--ws-text-secondary)]">
-            New here? Sign in above and your account is created automatically.
+            New here? Your account is created automatically on first Google or GitHub sign-in.
           </p>
         </div>
       </div>

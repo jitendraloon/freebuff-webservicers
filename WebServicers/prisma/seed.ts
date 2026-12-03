@@ -6,7 +6,6 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { seedDemo } from "./seed-demo";
 
 const prisma = new PrismaClient();
 
@@ -116,12 +115,6 @@ async function main() {
     console.log("[seed] ADMIN_EMAIL/ADMIN_PASSWORD not set — skipping admin bootstrap");
   }
 
-  // Optional real demo data (opt-in). Fully DB-backed, exercised by the app.
-  if (process.env.SEED_DEMO === "true") {
-    await seedDemo(prisma);
-  } else {
-    console.log("[seed] SEED_DEMO not enabled — skipping demo data");
-  }
 
   console.log("[seed] done");
 }
