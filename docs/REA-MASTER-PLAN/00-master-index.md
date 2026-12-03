@@ -58,7 +58,8 @@ This master plan is the authoritative, modular reference for anyone reverse-engi
 4. Use `04-auth-sessions-rbac.md` for authentication/authorization boundaries.
 5. Use `05-features-and-modules.md` for feature-level behavior.
 6. Use `06-mock-data-seed-bugs.md` for fixture data and known defects before changing code.
+7. Read `07-updated-requirements.md` first for mandatory directives (no mock/static data, dev/prod separation, central integration hub, backend-connected frontend, modular apps).
 
 ---
 
-*End of master index. See the six companion documents for detail.*
+*End of master index. See the companion documents for detail; start with `07-updated-requirements.md`.*
