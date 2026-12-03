@@ -40,6 +40,7 @@ enum KycStatus {
 enum ProductType {
   SERVICE
   DIGITAL
+  SMM
 }
 
 enum ProductStatus {
