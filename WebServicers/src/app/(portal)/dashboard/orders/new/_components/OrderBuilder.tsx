@@ -10,9 +10,28 @@ import { formatMoney } from "@/lib/formatters";
 import { placeOrder } from "@/app/(portal)/dashboard/_actions";
 import type { OrderableProduct } from "@/server/dashboard/data";
 
-export function OrderBuilder({ products }: { products: OrderableProduct[] }) {
+export function OrderBuilder({
+  products,
+  initialProductSlug,
+  initialPackageId,
+}: {
+  products: OrderableProduct[];
+  initialProductSlug?: string;
+  initialPackageId?: string;
+}) {
   const router = useRouter();
   const [selected, setSelected] = useState<Record<string, string>>(() => {
+    // When arriving from a "Buy now" link, preselect only that product/package.
+    if (initialProductSlug) {
+      const target = products.find((p) => p.slug === initialProductSlug);
+      if (target) {
+        const pkg =
+          (initialPackageId ? target.packages.find((x) => x.id === initialPackageId) : undefined) ??
+          target.packages.find((x) => x.isPopular) ??
+          target.packages[0];
+        return pkg ? { [target.id]: pkg.id } : {};
+      }
+    }
     const init: Record<string, string> = {};
     for (const p of products) {
       const pkg = p.packages.find((x) => x.isPopular) ?? p.packages[0];

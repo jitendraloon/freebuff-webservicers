@@ -7,9 +7,13 @@ import { OrderBuilder } from "./_components/OrderBuilder";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewOrderPage() {
+export default async function NewOrderPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string; package?: string }>;
+}) {
   await requireUser();
-  const products = await listOrderableProducts();
+  const [products, params] = await Promise.all([listOrderableProducts(), searchParams]);
 
   return (
     <div className="space-y-6">
@@ -25,7 +29,7 @@ export default async function NewOrderPage() {
           </Link>
         }
       />
-      <OrderBuilder products={products} />
+      <OrderBuilder products={products} initialProductSlug={params.product} initialPackageId={params.package} />
     </div>
   );
 }

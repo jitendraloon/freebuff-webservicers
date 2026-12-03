@@ -7,6 +7,14 @@ import {
 } from "@/server/auth/oauth";
 
 const OAUTH_STATE_COOKIE = "ws_oauth_state";
+const OAUTH_NEXT_COOKIE = "ws_oauth_next";
+
+/** Only allow same-site relative redirects (no open redirect). */
+function safeNext(value: string | null): string | null {
+  if (!value) return null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
 
 /** GET /api/auth/oauth/[provider] — begin the SSO flow. */
 export async function GET(
@@ -16,6 +24,7 @@ export async function GET(
   const origin = resolveAppOrigin(request.url);
   const { provider: rawProvider } = await context.params;
   const provider = rawProvider.toLowerCase();
+  const next = safeNext(request.nextUrl.searchParams.get("next"));
 
   if (!isOAuthProvider(provider)) {
     return NextResponse.redirect(new URL(`/login?error=oauth_unsupported_provider`, origin));
@@ -57,5 +66,14 @@ export async function GET(
     path: "/",
     maxAge: 600,
   });
+  if (next) {
+    response.cookies.set(OAUTH_NEXT_COOKIE, next, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 600,
+    });
+  }
   return response;
 }

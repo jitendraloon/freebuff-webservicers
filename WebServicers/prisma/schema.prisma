@@ -192,6 +192,7 @@ model User {
   notifications  Notification[]
   leadsAssigned  Lead[]            @relation("LeadAssignee")
   blogPosts      BlogPost[]
+  passwordResets PasswordReset[]   @relation("UserPasswordResets")
 
   @@index([roleGroupId])
   @@map("users")
@@ -811,4 +812,18 @@ model Media {
 
   @@index([uploadedBy])
   @@map("media")
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  user User @relation("UserPasswordResets", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
 }

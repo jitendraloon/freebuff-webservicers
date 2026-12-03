@@ -11,6 +11,13 @@ import { db } from "@/server/db";
 import { writeAuditLog } from "@/server/api-helpers";
 
 const OAUTH_STATE_COOKIE = "ws_oauth_state";
+const OAUTH_NEXT_COOKIE = "ws_oauth_next";
+
+function safeNext(value: string | undefined): string | null {
+  if (!value) return null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
 
 interface TokenResponse {
   access_token?: string;
@@ -195,9 +202,12 @@ export async function GET(
       userAgent: request.headers.get("user-agent"),
     });
 
-    const destination = user.role === "ADMIN" || user.role === "STAFF" ? "/admin" : "/dashboard";
+    const next = safeNext(request.cookies.get(OAUTH_NEXT_COOKIE)?.value);
+    const destination =
+      next ?? (user.role === "ADMIN" || user.role === "STAFF" ? "/admin" : "/dashboard");
     const response = NextResponse.redirect(new URL(destination, origin));
     response.cookies.delete(OAUTH_STATE_COOKIE);
+    response.cookies.delete(OAUTH_NEXT_COOKIE);
     return response;
   } catch (err) {
     console.error(`[auth/oauth/${provider}/callback]`, err);
