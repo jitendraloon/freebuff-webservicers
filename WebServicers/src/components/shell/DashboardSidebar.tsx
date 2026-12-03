@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CreditCard,
+  Globe,
   LayoutDashboard,
+  LayoutGrid,
   ListOrdered,
   Receipt,
   HeadphonesIcon,
@@ -52,10 +54,12 @@ export interface DashboardSidebarProps {
   mobile?: boolean;
   onNavigate?: () => void;
   balance?: string;
+  role?: string;
 }
 
-export function DashboardSidebar({ mobile = false, onNavigate, balance = "$0.00" }: DashboardSidebarProps) {
+export function DashboardSidebar({ mobile = false, onNavigate, balance = "$0.00", role }: DashboardSidebarProps) {
   const pathname = usePathname() || "/dashboard";
+  const isAdmin = role === "ADMIN" || role === "STAFF";
 
   const isItemActive = (href: string) => {
     if (href === "/dashboard") return pathname === href;
@@ -120,7 +124,7 @@ export function DashboardSidebar({ mobile = false, onNavigate, balance = "$0.00"
         ))}
       </nav>
 
-      <div className="mt-2 pt-2 border-t border-[var(--sidebar-border)] px-2">
+      <div className="mt-2 pt-2 border-t border-[var(--sidebar-border)] px-2 space-y-1.5">
         <div className="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1.5">
             <CreditCard className="h-3 w-3 text-[var(--primary-text)]" />
@@ -128,6 +132,24 @@ export function DashboardSidebar({ mobile = false, onNavigate, balance = "$0.00"
           </span>
           <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">{balance}</span>
         </div>
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1.5 text-[12px] font-medium text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--foreground)] transition-colors no-underline"
+        >
+          <Globe className="h-3.5 w-3.5 opacity-80" />
+          Back to website
+        </Link>
+        {isAdmin ? (
+          <Link
+            href="/admin"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1.5 text-[12px] font-medium text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--foreground)] transition-colors no-underline"
+          >
+            <LayoutGrid className="h-3.5 w-3.5 opacity-80" />
+            Admin Console
+          </Link>
+        ) : null}
       </div>
     </aside>
   );

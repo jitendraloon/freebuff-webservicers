@@ -6,7 +6,7 @@ import { DashboardSidebar } from "./DashboardSidebar";
 import { DashboardTopbar, type CurrencyCode, type LanguageCode, type ThemeMode, type DashboardNotification } from "./DashboardTopbar";
 
 export interface DashboardShellProps {
-  user: { name: string; email: string };
+  user: { name: string; email: string; role?: string };
   notifications: DashboardNotification[];
   balance: string;
   children: React.ReactNode;
@@ -81,7 +81,7 @@ export function DashboardShell({ user, notifications, balance, children }: Dashb
 
   return (
     <div className="app-shell--workspace">
-      <DashboardSidebar balance={balance} />
+      <DashboardSidebar balance={balance} role={user.role} />
 
       <DashboardTopbar
         user={user}
@@ -104,7 +104,7 @@ export function DashboardShell({ user, notifications, balance, children }: Dashb
             <button type="button" onClick={() => setMobileMenuOpen(false)} className="absolute top-3 right-3 cpki-btn cpki-btn-ghost cpki-btn-xs !px-1.5" aria-label="Close navigation menu">
               <X className="h-4 w-4" />
             </button>
-            <DashboardSidebar mobile balance={balance} onNavigate={() => setMobileMenuOpen(false)} />
+            <DashboardSidebar mobile balance={balance} role={user.role} onNavigate={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}

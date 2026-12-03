@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Globe,
+  LayoutGrid,
   LogOut,
   Menu,
   Monitor,
@@ -59,7 +60,7 @@ export interface DashboardNotification {
 }
 
 export interface DashboardTopbarProps {
-  user: { name: string; email: string };
+  user: { name: string; email: string; role?: string };
   notifications: DashboardNotification[];
   onOpenMobileMenu?: () => void;
   language: LanguageCode;
@@ -219,6 +220,14 @@ export function DashboardTopbar({
               <Link href="/dashboard/profile" onClick={() => setOpenMenu(null)} className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline">
                 <User className="h-3.5 w-3.5" />Profile & Settings
               </Link>
+              <Link href="/" onClick={() => setOpenMenu(null)} className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline">
+                <Globe className="h-3.5 w-3.5" />Back to website
+              </Link>
+              {user.role === "ADMIN" || user.role === "STAFF" ? (
+                <Link href="/admin" onClick={() => setOpenMenu(null)} className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] text-[var(--popover-foreground)] hover:bg-[var(--muted)] no-underline">
+                  <LayoutGrid className="h-3.5 w-3.5" />Admin Console
+                </Link>
+              ) : null}
               <button
                 type="button"
                 onClick={async () => {

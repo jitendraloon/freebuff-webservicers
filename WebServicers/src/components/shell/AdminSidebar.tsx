@@ -234,6 +234,17 @@ export function AdminSidebar({ mobile = false, onNavigate, user }: AdminSidebarP
 
       <div className="mt-2 pt-2 border-t border-[var(--sidebar-border)] space-y-1">
         <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--foreground)] transition-colors no-underline"
+        >
+          <span className="flex items-center gap-2">
+            <Globe className="h-3.5 w-3.5 opacity-80" />
+            View website
+          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+        </Link>
+        <Link
           href="/dashboard"
           onClick={onNavigate}
           className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--foreground)] transition-colors no-underline"

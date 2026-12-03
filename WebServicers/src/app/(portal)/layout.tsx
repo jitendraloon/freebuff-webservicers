@@ -20,7 +20,7 @@ export default async function PortalLayout({
 
   return (
     <DashboardShell
-      user={{ name: user.name, email: user.email }}
+      user={{ name: user.name, email: user.email, role: user.role }}
       notifications={notifications}
       balance={formatMoney(balanceCents, "USD")}
     >
